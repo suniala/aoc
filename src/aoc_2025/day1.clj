@@ -22,4 +22,4 @@
 
 (defn read-input [path] (string/split-lines (slurp path)))
 
-(defn -main [] (println (do-it (read-input "resources/day1.txt"))))
+(defn -main [] (println ((do-it (read-input "resources/day1.txt")) :zeroes)))
