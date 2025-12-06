@@ -9,11 +9,7 @@
 (defn get-position [acc step]
   (let [prev (if (empty? acc) 50 (last acc))
         next-raw (+ prev step)
-        next (if (< next-raw 0)
-               (+ 100 next-raw)
-               (if (> next-raw 99)
-                 (- next-raw 100)
-                 next-raw))]
+        next (mod next-raw 100)]
     (concat acc [next])))
 
 (defn do-it [instructions]
