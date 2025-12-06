@@ -1,4 +1,4 @@
-(ns aoc-2025.day1
+(ns aoc-2025.day1a
   (:require [clojure.string :as string]))
 
 (defn parse-instruction [item] (let [left (string/starts-with? item "L")
