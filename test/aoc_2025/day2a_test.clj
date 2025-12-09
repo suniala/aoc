@@ -1,4 +1,4 @@
-(ns aoc-2025.day2-test
+(ns aoc-2025.day2a-test
   (:require [aoc-2025.day2a :refer :all]
             [clojure.test :refer :all]))
 
