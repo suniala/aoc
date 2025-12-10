@@ -6,9 +6,6 @@
         long-pairs (map #(map parse-long %) str-pairs)]
     long-pairs))
 
-(defn get-sequences [ranges]
-  (map #(range (first %) (+ (last %) 1)) ranges))
-
 (defn has-repeating-part? [id size part-size]
   (assert (= 0 (mod size part-size)))
   (let [first-part (subs id 0 part-size)
@@ -28,9 +25,11 @@
         foobars (filter #(= true %) foobar-statuses)]
     (or (first foobars) false)))
 
-(defn find-foobars [id-sec]
-  (let [foobarred (map (fn [id] {:id id :foobar (test-foobar id)}) id-sec)
-        foobars (filter #(% :foobar) foobarred)]
+(defn find-foobars [start-end]
+  (let [[start end] start-end
+        id-sec (range start (+ end 1))
+        with-foobar (map (fn [id] {:id id :foobar (test-foobar id)}) id-sec)
+        foobars (filter #(% :foobar) with-foobar)]
     (map #(% :id) foobars)))
 
 (defn read-input [path] (slurp path))
@@ -38,8 +37,7 @@
 (defn do-it [path]
   (let [input (read-input path)
         ranges (parse-ranges (string/split input #","))
-        sequences (get-sequences ranges)
-        foobars (flatten (map find-foobars sequences))
+        foobars (flatten (map find-foobars ranges))
         total (apply + foobars)]
     {:foobars foobars :total total}))
 

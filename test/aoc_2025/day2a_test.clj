@@ -12,11 +12,6 @@
     (is (= [[1 2]] (parse-ranges ["1-2"])))
     (is (= [[1 2] [89 12]] (parse-ranges ["1-2" "89-12"])))
     )
-  (testing "get-sequences"
-    (is (= [[1 2 3]] (get-sequences [[1 3]])))
-    (is (= [[1 2 3] [89 90]] (get-sequences [[1 3] [89 90]])))
-    (is (= [[5771 5772]] (get-sequences [[5771 5772]])))
-    )
   (testing "rep-for-even"
     (is (= false (even-length-id-is-foobar 12 2)))
     (is (= false (even-length-id-is-foobar 1234 4)))
