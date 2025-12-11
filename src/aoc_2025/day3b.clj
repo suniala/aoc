@@ -30,7 +30,7 @@
 
 (defn do-it [path]
   (let [input (read-input path)
-        max-joltages (map (fn [bank] (find-max-joltage bank 2)) input)
+        max-joltages (map (fn [bank] (find-max-joltage bank 12)) input)
         sum (reduce #(+ %1 %2) max-joltages)
         ]
     {:maxs max-joltages :sum sum}))
