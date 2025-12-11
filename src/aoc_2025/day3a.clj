@@ -6,10 +6,10 @@
 (defn find-max-joltage [bank]
   (let [
         joltage-strs (string/split bank #"")
-        max-l (first (reverse (sort (drop-last 1 joltage-strs))))
-        max-l-idx (.indexOf joltage-strs max-l)
-        max-r (first (reverse (sort (drop (+ 1 max-l-idx) joltage-strs))))
-        joltage (parse-long (str max-l max-r))
+        joltage-idxs (map-indexed (fn [idx joltage] {:idx idx :joltage joltage}) joltage-strs)
+        max-l (first (reverse (sort-by #(% :joltage) (drop-last 1 joltage-idxs))))
+        max-r (first (reverse (sort-by #(% :joltage) (drop (+ 1 (max-l :idx)) joltage-idxs))))
+        joltage (parse-long (str (max-l :joltage) (max-r :joltage)))
         ]
     joltage))
 
@@ -20,4 +20,4 @@
         ]
     {:maxs max-joltages :sum sum}))
 
-(defn -main [] (println (do-it "resources/day3.txt")))
+(defn -main [] (println (do-it "resources/day3-sample.txt")))
