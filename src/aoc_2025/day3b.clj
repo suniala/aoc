@@ -14,19 +14,23 @@
         ]
     max))
 
-(defn find-max-joltage [bank]
-  (let [
-        joltage-strs (string/split bank #"")
+(defn find-max-joltage [bank target-size]
+  (let [joltage-strs (string/split bank #"")
         joltage-idxs (map-indexed (fn [idx joltage] {:idx idx :joltage joltage}) joltage-strs)
-        max-l (find-max-battery joltage-idxs nil 0 2)
-        max-r (find-max-battery joltage-idxs max-l 1 2)
-        joltage (parse-long (str (max-l :joltage) (max-r :joltage)))
+        max-batteries (reduce
+                        (fn [acc position]
+                          (let [prev (last acc)
+                                next (find-max-battery joltage-idxs prev position target-size)]
+                            (concat acc [next])))
+                        [] (range 0 target-size))
+        max-joltages (vec (map #(% :joltage) max-batteries))
+        joltage (parse-long (string/join max-joltages))
         ]
     joltage))
 
 (defn do-it [path]
   (let [input (read-input path)
-        max-joltages (map find-max-joltage input)
+        max-joltages (map (fn [bank] (find-max-joltage bank 2)) input)
         sum (reduce #(+ %1 %2) max-joltages)
         ]
     {:maxs max-joltages :sum sum}))
