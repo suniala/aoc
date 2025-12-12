@@ -40,4 +40,4 @@
         ]
     {:maxs max-joltages :sum sum}))
 
-(defn -main [] (println (do-it "resources/day3-sample.txt")))
+(defn -main [] (println (do-it "resources/day3.txt")))
