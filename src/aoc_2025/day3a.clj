@@ -16,7 +16,7 @@
 (defn do-it [path]
   (let [input (read-input path)
         max-joltages (map find-max-joltage input)
-        sum (reduce #(+ %1 %2) max-joltages)
+        sum (reduce + max-joltages)
         ]
     {:maxs max-joltages :sum sum}))
 
