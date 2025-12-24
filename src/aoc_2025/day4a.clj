@@ -53,5 +53,5 @@
         ]
     {:grid grid :accessible-barrels barrel-access :accessible-count accessible-count}))
 
-(defn -main [] (let [solution (do-it "resources/day4-sample.txt")]
+(defn -main [] (let [solution (do-it "resources/day4.txt")]
                  (println solution)))
