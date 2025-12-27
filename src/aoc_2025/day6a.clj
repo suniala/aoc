@@ -6,9 +6,7 @@
 (defn get-op [op-str]
   (case op-str
     "+" +
-    "-" -
-    "*" *
-    "/" /))
+    "*" *))
 
 (defn do-it [path]
   (let [input (read-input path)
