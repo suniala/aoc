@@ -57,7 +57,7 @@
 
 (defn count-paths [rendered]
   (let [start-col (.indexOf (get rendered 0) \S)]
-    (count-paths-for-ray rendered 1 start-col 80)))
+    (count-paths-for-ray rendered 1 start-col 20)))
 
 (defn do-it [path]
   (let [input (read-input path)
@@ -70,8 +70,8 @@
      :c count
      }))
 
-(defn -main [] (let [solution (time (do-it "resources/day7.txt"))]
-                 (doseq [i (solution :a)] (println i))
-                 (doseq [i (solution :b)] (println (string/join "" i)))
+(defn -main [] (let [solution (time (do-it "resources/day7-limited.txt"))]
+                 ;(doseq [i (solution :a)] (println i))
+                 ;(doseq [i (solution :b)] (println (string/join "" i)))
                  (println "count: " (solution :c))
                  ))
