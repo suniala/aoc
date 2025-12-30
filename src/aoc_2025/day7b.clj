@@ -1,5 +1,6 @@
 (ns aoc-2025.day7b
-  (:require [clojure.string :as string]))
+  (:require [clojure.string :as string])
+  (:import (java.util HashMap)))
 
 (defn read-input [path] (string/split-lines (slurp path)))
 
@@ -40,11 +41,7 @@
                         graph))]
     rendered))
 
-(defn assoc2 [trans-acc k v]
-  (println "assoc! " k " " v)
-  (assoc! trans-acc k v))
-
-(defn count-paths-for-ray [rendered trans-acc row col debug-at-row]
+(defn count-paths-for-ray [rendered lookup-map row col debug-at-row]
   (if (= debug-at-row row) (println row col))
   (println row col)
   (let [line (get rendered row)
@@ -55,27 +52,25 @@
       1
       ; need to go further
       (case (get line col)
-        \| (count-paths-for-ray rendered trans-acc (inc row) col debug-at-row)
+        \| (count-paths-for-ray rendered lookup-map (inc row) col debug-at-row)
         \^ (let [key (str row "-" col)
-                 known-path-count (trans-acc key)
+                 known-path-count (.get lookup-map key)
                  path-count (if (nil? known-path-count)
                               (+
-                                (count-paths-for-ray rendered trans-acc (inc row) (dec col) debug-at-row)
-                                (count-paths-for-ray rendered trans-acc (inc row) (inc col) debug-at-row))
+                                (count-paths-for-ray rendered lookup-map (inc row) (dec col) debug-at-row)
+                                (count-paths-for-ray rendered lookup-map (inc row) (inc col) debug-at-row))
                               known-path-count)
                  ]
              (if (nil? known-path-count)
-               (assoc2 trans-acc key path-count)
-               nil)
+               (.put lookup-map key path-count))
              path-count)))))
 
 (defn count-paths [rendered]
   (let [start-col (.indexOf (get rendered 0) \S)
-        trans-acc (transient {})
-        count (count-paths-for-ray rendered trans-acc 1 start-col 20)
-        splitter-counts (persistent! trans-acc)
+        lookup-map (new HashMap)
+        count (count-paths-for-ray rendered lookup-map 1 start-col 20)
         ]
-    [count splitter-counts]))
+    count))
 
 (defn do-it [path]
   (let [input (read-input path)
@@ -85,13 +80,11 @@
     {
      :a input
      :b rendered
-     :c (first count)
-     :d (last count)
+     :c count
      }))
 
-(defn -main [] (let [solution (time (do-it "resources/day7-sample.txt"))]
+(defn -main [] (let [solution (time (do-it "resources/day7.txt"))]
                  ;(doseq [i (solution :a)] (println i))
                  ;(doseq [i (solution :b)] (println (string/join "" i)))
                  (println "count: " (solution :c))
-                 (println "count: " (solution :d))
                  ))
