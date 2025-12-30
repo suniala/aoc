@@ -26,7 +26,7 @@
       )))
 
 (defn render [graph]
-  (let [rendered (reduce
+  (let [rendered (vec (reduce
                    (fn [acc line]
                      (vec (concat
                             acc
@@ -37,10 +37,10 @@
                             ))
                      )
                    []
-                   graph)]
+                   graph))]
     rendered))
 
-(defn count-paths-for-ray [rendered row col debug-at-row]
+(defn count-paths-for-ray [rendered trans-acc row col debug-at-row]
   (if (= debug-at-row row) (println row col))
   (let [line (get rendered row)
         next-line (get rendered (inc row))
@@ -50,14 +50,25 @@
       1
       ; need to go further
       (case (get line col)
-        \| (count-paths-for-ray rendered (inc row) col debug-at-row)
-        \^ (+ (count-paths-for-ray rendered (inc row) (dec col) debug-at-row)
-              (count-paths-for-ray rendered (inc row) (inc col) debug-at-row)
-              )))))
+        \| (count-paths-for-ray rendered trans-acc (inc row) col debug-at-row)
+        \^ (let [key [row col]
+                 known-path-count (trans-acc key)
+                 path-count (if (nil? known-path-count)
+                              (+
+                                (count-paths-for-ray rendered trans-acc (inc row) (dec col) debug-at-row)
+                                (count-paths-for-ray rendered trans-acc (inc row) (inc col) debug-at-row))
+                              known-path-count)
+                 ]
+             (if (nil? known-path-count) (assoc! trans-acc key path-count))
+             path-count)))))
 
 (defn count-paths [rendered]
-  (let [start-col (.indexOf (get rendered 0) \S)]
-    (count-paths-for-ray rendered 1 start-col 20)))
+  (let [start-col (.indexOf (get rendered 0) \S)
+        trans-acc (transient {})
+        count (count-paths-for-ray rendered trans-acc 1 start-col 20)
+        splitter-counts (persistent! trans-acc)
+        ]
+    [count splitter-counts]))
 
 (defn do-it [path]
   (let [input (read-input path)
@@ -67,11 +78,13 @@
     {
      :a input
      :b rendered
-     :c count
+     :c (first count)
+     :d (last count)
      }))
 
 (defn -main [] (let [solution (time (do-it "resources/day7-limited.txt"))]
                  ;(doseq [i (solution :a)] (println i))
                  ;(doseq [i (solution :b)] (println (string/join "" i)))
                  (println "count: " (solution :c))
+                 (println "count: " (solution :d))
                  ))
