@@ -42,28 +42,30 @@
     rendered))
 
 (defn count-paths-for-ray [rendered lookup-map row col debug-at-row]
-  (if (= debug-at-row row) (println row col))
-  (println row col)
-  (let [line (get rendered row)
-        next-line (get rendered (inc row))
-        ]
-    (if (nil? next-line)
-      ; reached the exit point
-      1
-      ; need to go further
-      (case (get line col)
-        \| (count-paths-for-ray rendered lookup-map (inc row) col debug-at-row)
-        \^ (let [key (str row "-" col)
-                 known-path-count (.get lookup-map key)
-                 path-count (if (nil? known-path-count)
-                              (+
-                                (count-paths-for-ray rendered lookup-map (inc row) (dec col) debug-at-row)
-                                (count-paths-for-ray rendered lookup-map (inc row) (inc col) debug-at-row))
-                              known-path-count)
-                 ]
-             (if (nil? known-path-count)
-               (.put lookup-map key path-count))
-             path-count)))))
+  (let [do-count (fn [row col]
+               (count-paths-for-ray rendered lookup-map row col debug-at-row)
+               )]
+    (if (= debug-at-row row) (println row col))
+    (let [line (get rendered row)
+          next-line (get rendered (inc row))
+          ]
+      (if (nil? next-line)
+        ; reached the exit point
+        1
+        ; need to go further
+        (case (get line col)
+          \| (do-count (inc row) col)
+          \^ (let [key (str row "-" col)
+                   known-path-count (.get lookup-map key)
+                   path-count (if (nil? known-path-count)
+                                (+
+                                  (do-count (inc row) (dec col))
+                                  (do-count (inc row) (inc col)))
+                                known-path-count)
+                   ]
+               (if (nil? known-path-count)
+                 (.put lookup-map key path-count))
+               path-count))))))
 
 (defn count-paths [rendered]
   (let [start-col (.indexOf (get rendered 0) \S)
@@ -83,6 +85,7 @@
      :c count
      }))
 
+; 40941112789504
 (defn -main [] (let [solution (time (do-it "resources/day7.txt"))]
                  ;(doseq [i (solution :a)] (println i))
                  ;(doseq [i (solution :b)] (println (string/join "" i)))
