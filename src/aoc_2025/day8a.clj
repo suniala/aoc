@@ -98,22 +98,22 @@
 
 (defn do-it [path limit]
   (let [input (read-input path)
-        points (vec (map #(vec (map parse-long (string/split % #","))) input))
-        pair-distances (calculate-distances points)
-        closest-pairs (get-closest-pairs pair-distances limit)
-        connected-boxes (make-connections closest-pairs)
-        circuits (collect-circuits connected-boxes)
-        largest-circuits (vec (take 3 (sort-by #(- (count %)) circuits)))
+        points (time (vec (map #(vec (map parse-long (string/split % #","))) input)))
+        pair-distances (time (calculate-distances points))
+        closest-pairs (time (get-closest-pairs pair-distances limit))
+        connected-boxes (time (make-connections closest-pairs))
+        circuits (time (collect-circuits connected-boxes))
+        largest-circuits (time (vec (take 3 (sort-by #(- (count %)) circuits))))
         checksum (reduce * (map count largest-circuits))
         ]
     {
-     :points points
+     ;:points           points
      ;:pair-distances pair-distances
      ;:closest-pairs closest-pairs
      ;:connected-boxes connected-boxes
-     :circuits circuits
+     ;:circuits         circuits
      :largest-circuits largest-circuits
-     :checksum checksum
+     :checksum         checksum
      }))
 
 ; 121770
