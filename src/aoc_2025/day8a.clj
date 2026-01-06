@@ -10,11 +10,10 @@
   (let [
         dx (- (get a 0) (get b 0))
         dy (- (get a 1) (get b 1))
-        dz (- (get a 2) (get b 1))
-        lxy (Math/hypot dx dy)
-        lxyz (Math/hypot lxy dz)
+        dz (- (get a 2) (get b 2))
+        dist (Math/sqrt (reduce + (map #(Math/pow % 2) [dx dy dz])))
         ]
-    lxyz))
+    dist))
 
 (defn calc-distance-or-lookup [a b lookup-map]
   (let [key (get-key a b)
@@ -26,14 +25,19 @@
     (if (nil? existing-distance) (.put lookup-map key distance))
     distance))
 
+(defn coord-to-key [coord]
+  (string/join "," coord))
+
 (defn calculate-distances [points]
   (let [lookup-map (new HashMap)]
     (doseq [a points]
       (doseq [b (filter #(not (= a %)) points)]
         (calc-distance-or-lookup a b lookup-map))
       )
-    ; convert to clojure map
-    (into {} lookup-map)))
+    ; convert to clojure map and convert coordinates to strings
+    (update-keys
+      (into {} lookup-map)
+      (fn [coords] (map coord-to-key coords)))))
 
 (defn update-connections-entry [connected-boxes key connection]
   (let [existing-connections (connected-boxes key)
@@ -68,26 +72,27 @@
             (keys connected-boxes))]
     (l :circuits)))
 
-(defn coord-to-key [coord]
-  (string/join "," coord))
-
-(defn make-connections [pair-distances limit]
+(defn get-closest-pairs [pair-distances limit]
   (let [distance-and-pairs (vec (map
                                   (fn [p] {
-                                           :a        (coord-to-key (first (first p)))
-                                           :b        (coord-to-key (last (first p)))
+                                           :a        (first (first p))
+                                           :b        (last (first p))
                                            :distance (last p)
                                            })
                                   pair-distances))
         ; maybe it is enough to sort only by distance?
         by-distance (vec (take limit (sort-by :distance distance-and-pairs)))
-        connected-boxes (reduce (fn [acc item]
+        ]
+    by-distance))
+
+(defn make-connections [closest-pairs]
+  (let [connected-boxes (reduce (fn [acc item]
                                   (merge acc
                                          (update-connections-entry acc (:a item) (:b item))
                                          (update-connections-entry acc (:b item) (:a item))
                                          ))
                                 {}
-                                by-distance)
+                                closest-pairs)
         ]
     connected-boxes))
 
@@ -95,7 +100,8 @@
   (let [input (read-input path)
         points (vec (map #(vec (map parse-long (string/split % #","))) input))
         pair-distances (calculate-distances points)
-        connected-boxes (make-connections pair-distances limit)
+        closest-pairs (get-closest-pairs pair-distances limit)
+        connected-boxes (make-connections closest-pairs)
         circuits (collect-circuits connected-boxes)
         largest-circuits (vec (take 3 (sort-by #(- (count %)) circuits)))
         checksum (reduce * (map count largest-circuits))
@@ -103,6 +109,7 @@
     {
      :points points
      :pair-distances pair-distances
+     :closest-pairs closest-pairs
      :connected-boxes connected-boxes
      :circuits circuits
      :largest-circuits largest-circuits
