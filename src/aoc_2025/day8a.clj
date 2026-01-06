@@ -11,7 +11,7 @@
         dx (- (get a 0) (get b 0))
         dy (- (get a 1) (get b 1))
         dz (- (get a 2) (get b 2))
-        dist (Math/sqrt (reduce + (map #(Math/pow % 2) [dx dy dz])))
+        dist (Math/hypot dz (Math/hypot dx dy))
         ]
     dist))
 
@@ -108,14 +108,15 @@
         ]
     {
      :points points
-     :pair-distances pair-distances
-     :closest-pairs closest-pairs
-     :connected-boxes connected-boxes
+     ;:pair-distances pair-distances
+     ;:closest-pairs closest-pairs
+     ;:connected-boxes connected-boxes
      :circuits circuits
      :largest-circuits largest-circuits
      :checksum checksum
      }))
 
-(defn -main [] (let [solution (time (do-it "resources/day8-sample.txt" 10))]
+; 121770
+(defn -main [] (let [solution (time (do-it "resources/day8.txt" 1000))]
                  (doseq [i solution] (println i))
                  ))
