@@ -45,7 +45,7 @@
         new-connections (vec (filter #(not (.contains collected-hashset %)) connections))
         ]
     (.addAll collected-hashset new-connections)
-    (doseq [i new-connections] #(collect-circuit connected-boxes collected-hashset i))))
+    (doseq [i new-connections] (collect-circuit connected-boxes collected-hashset i))))
 
 (defn get-circuit-boxes [connected-boxes start-box]
   (let [collected (new HashSet)]
@@ -71,7 +71,7 @@
 (defn coord-to-key [coord]
   (string/join "," coord))
 
-(defn make-circuits [pair-distances limit]
+(defn make-connections [pair-distances limit]
   (let [distance-and-pairs (vec (map
                                   (fn [p] {
                                            :a        (coord-to-key (first (first p)))
@@ -88,25 +88,27 @@
                                          ))
                                 {}
                                 by-distance)
-        circuits (collect-circuits connected-boxes)
         ]
-    circuits))
+    connected-boxes))
 
 (defn do-it [path limit]
   (let [input (read-input path)
         points (vec (map #(vec (map parse-long (string/split % #","))) input))
         pair-distances (calculate-distances points)
-        circuits (make-circuits pair-distances limit)
+        connected-boxes (make-connections pair-distances limit)
+        circuits (collect-circuits connected-boxes)
         largest-circuits (vec (take 3 (sort-by #(- (count %)) circuits)))
+        checksum (reduce * (map count largest-circuits))
         ]
     {
-     :a points
-     :b pair-distances
-     :c circuits
-     :d largest-circuits
+     :points points
+     :pair-distances pair-distances
+     :connected-boxes connected-boxes
+     :circuits circuits
+     :largest-circuits largest-circuits
+     :checksum checksum
      }))
 
-(defn -main [] (let [solution (time (do-it "resources/day8-sample.txt" 10))
-                     distance-count (count (solution :b))]
-                 (println solution)
+(defn -main [] (let [solution (time (do-it "resources/day8-sample.txt" 10))]
+                 (doseq [i solution] (println i))
                  ))
