@@ -123,7 +123,13 @@
      :checksum                        checksum
      }))
 
+;"Elapsed time: 13.689993 msecs"
+;"Elapsed time: 4326.900526 msecs"
+;"Elapsed time: 1652.97436 msecs"
+;"Elapsed time: 196.37783 msecs"
+;"Elapsed time: 6201.370413 msecs"
 ; 7893123992
 (defn -main [] (let [solution (time (do-it "resources/day8.txt"))]
-                 (doseq [i solution] (println i))
+                 ;(doseq [i solution] (println i))
+                 (println (:checksum solution))
                  ))
