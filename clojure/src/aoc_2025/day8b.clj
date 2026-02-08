@@ -103,11 +103,12 @@
      :checksum                        checksum
      }))
 
-;"Elapsed time: 14.138508 msecs"
-;"Elapsed time: 314.621089 msecs"
-;"Elapsed time: 893.644805 msecs"
-;"Elapsed time: 320.780759 msecs"
-;"Elapsed time: 1553.679866 msecs"
+; powerprofilesctl set performance
+;"Elapsed time: 14.093463 msecs"
+;"Elapsed time: 299.111938 msecs"
+;"Elapsed time: 595.593904 msecs"
+;"Elapsed time: 267.54167 msecs"
+;"Elapsed time: 1187.639278 msecs"
 ; 7893123992
 (defn -main [] (let [solution (time (do-it "resources/day8.txt"))]
                  ;(doseq [i solution] (println i))
